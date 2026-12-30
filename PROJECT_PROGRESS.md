@@ -2,7 +2,7 @@
 
 > Owner: Partner 2 (Backend, Database, Payments, Security, Deployment)
 > Stack: Node.js + Express · Supabase PostgreSQL/Auth/Storage · Vue.js (Partner 1) · AfriPay Credits · Zod · Vitest · OpenAPI
-> Repository: `github.com/<owner>/duhahe-online` (pending creation — see Phase Two)
+> Repository: https://github.com/busi9970-hub/duhahe-online (public, default `main`) ✅
 
 Last updated: 2026-12-30
 
@@ -42,14 +42,38 @@ Last updated: 2026-12-30
 
 ---
 
-## Phase Two — GitHub repository ⬜
+## Phase Two — GitHub repository ✅ (2026-12-30)
 
-- [ ] Confirm repository visibility (public/private) with Partner 2
-- [ ] Create `duhahe-online` repository
-- [ ] README.md, .gitignore
-- [ ] Initial project structure
-- [ ] Branches: `main`, `develop`, `backend`, `frontend`; default = `main`
-- [ ] Initial commit + push
+**Repository:** https://github.com/busi9970-hub/duhahe-online — **public**, default branch `main`
+
+| Item | Status | Evidence |
+|------|--------|----------|
+| Visibility confirmed with Partner 2 | ✅ | Public (chosen in UI) |
+| Repository created | ✅ | `POST /user/repos` → `CREATED: busi9970-hub/duhahe-online [public] default=main` |
+| README.md | ✅ | Tracked, 100+ lines |
+| .gitignore | ✅ | Excludes `.env*` (except `.env.example`), `node_modules`, `coverage`, `secrets/` |
+| Initial project structure | ✅ | `backend/src/{config,controllers,middleware,routes,services,validators,utils}`, `backend/tests/{unit,integration}`, `database/migrations`, `database/seeds`, `docs/` |
+| Local → remote connected | ✅ | `origin` → `https://github.com/busi9970-hub/duhahe-online.git` |
+| Branches `main`, `develop`, `backend`, `frontend` | ✅ | All 4 exist locally and remotely at `91b1713` |
+| Default branch = `main` | ✅ | API: `default: main`; `refs/remotes/origin/HEAD` → `refs/remotes/origin/main` |
+| Initial commit | ✅ | `91b1713 chore: initial project scaffolding` (4 files, 244 insertions) |
+| Push | ✅ | `git ls-remote --heads origin` shows all 4 branches |
+
+**Account resolution (important for future work)**
+- Three GitHub identities were found on this machine:
+  - `gifttemoin` — stored in `~/.git-credentials`, token **expired (401)**
+  - `JirehFaith` — stored in Git Credential Manager (system `credential.helper`), token **valid**, but **no push access** to this repo
+  - `busi9970-hub` — PAT provided by Partner 2 on 2026-12-30, token **valid**, `push: true` ✅ **← this is the working account**
+- Git credential resolution: system-level GCM is consulted *first* and returns `JirehFaith`, which caused a `403 Permission denied`. Fixed by passing `-c credential.helper=` (reset) plus a repo-local store file **outside the repo**: `C:\Users\Temoin\.git-credentials-duhahe`.
+  - Working push invocation:
+    ```powershell
+    git -c credential.helper= -c "credential.helper=store --file=C:/Users/Temoin/.git-credentials-duhahe" push -u origin main develop backend frontend
+    ```
+- The token is stored only in the OS filesystem credential file (not tracked by git) and in `.gitignore`-protected paths. It was never written into a committed file.
+
+**Leftovers / follow-ups**
+- ⛔ `https://github.com/gift-temoin/duhahe-online` was created earlier in the browser before the account conflict was resolved. It is an empty public repo. **Deletion requires Partner 2 approval** (destructive).
+- ⚠️ Global git config has `http.postBuffer = 524288000`, which produced `Out of memory, malloc failed` during `git remote set-head -a`. Not fatal (push succeeded), but should be reset to the default `1m` — **needs Partner 2 approval** to change global config.
 
 ## Phase Three — Supabase database ⬜
 
@@ -75,9 +99,12 @@ Last updated: 2026-12-30
 
 ## Outstanding manual tasks for Partner 2
 
-1. GitHub repository visibility confirmation (public or private).
-2. GitHub authentication confirmation if the stored token lacks repo-creation rights.
-3. Supabase account login (browser) and project creation approval.
-4. Supabase CLI login (`supabase login`) or access token.
-5. AfriPay Credits merchant credentials + official documentation access.
-6. Deployment platform account (Vercel or alternative) and Namecheap DNS access.
+1. ~~GitHub repository visibility confirmation~~ — ✅ resolved: **public**, repo `busi9970-hub/duhahe-online`.
+2. ~~GitHub authentication~~ — ✅ resolved with a PAT for `busi9970-hub`.
+3. Supabase account login (browser) and project creation approval. ⬜ **NEXT**
+4. Supabase CLI login (`supabase login`) or access token. ⬜
+5. AfriPay Credits merchant credentials + official documentation access. ⬜
+6. Deployment platform account (Vercel or alternative) and Namecheap DNS access. ⬜
+7. **Approve or reject deletion** of the abandoned empty repo `gift-temoin/duhahe-online` (created before the account conflict was found). 🆕
+8. **Approve or reject** resetting global `http.postBuffer` from `524288000` back to default — it causes `malloc failed` errors on some git network operations. 🆕
+9. **Choose hosting platform** (Vercel has commercial-use and free-tier limits for a Node.js backend — analysis pending in Phase Twelve).
