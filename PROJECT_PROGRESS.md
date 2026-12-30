@@ -1,0 +1,83 @@
+# DUHAHE.ONLINE — Project Progress
+
+> Owner: Partner 2 (Backend, Database, Payments, Security, Deployment)
+> Stack: Node.js + Express · Supabase PostgreSQL/Auth/Storage · Vue.js (Partner 1) · AfriPay Credits · Zod · Vitest · OpenAPI
+> Repository: `github.com/<owner>/duhahe-online` (pending creation — see Phase Two)
+
+Last updated: 2026-12-30
+
+---
+
+## Status legend
+
+| Mark | Meaning |
+|------|---------|
+| ✅ | Completed and verified |
+| 🟡 | In progress |
+| ⛔ | Blocked — needs Partner 2 manual action |
+| ⬜ | Not started |
+
+---
+
+## Phase One — Environment inspection ✅ (2026-12-30)
+
+| # | Check | Result |
+|---|-------|--------|
+| 1 | Current project directory | `C:\Users\Temoin` — no pre-existing project files; work created under `C:\Users\Temoin\duhahe-online` |
+| 2 | Node.js / npm | `v24.14.1` / `11.11.0` ✅ |
+| 3 | Git | `2.53.0.windows.2` ✅, credential helper = `store` |
+| 4 | OpenCode skills | `browser`, `opencode`, `report` |
+| 5 | Browser automation | ✅ available (in-app Chromium via `browser` skill) |
+| 6 | MCP tools | `rune` (OpenCode UI) connected; no GitHub/Supabase MCP servers |
+| 7 | GitHub CLI | ❌ not installed. GitHub REST API access verified with stored token (user `JirehFaith`) |
+| 8 | Supabase CLI | `2.105.0` ✅ but **not authenticated** — requires `supabase login` |
+| 9 | Existing project files | none related to duhahe.online |
+| 10 | Missing dependencies | none installed yet (backend `package.json` not yet created) |
+
+**Evidence:** `node --version`, `npm --version`, `git --version`, `supabase --version`, `supabase projects list` (auth error), `git credential fill` + `GET /api.github.com/user` → `LOGIN OK: JirehFaith`.
+
+**Notes / limitations**
+- `gh` CLI is absent; repository creation will use the browser skill (GitHub web UI) or the REST API with the stored token.
+- The stored GitHub token returned an empty `X-OAuth-Scopes` header (likely a fine-grained token). Repository creation will be verified before claiming success.
+
+---
+
+## Phase Two — GitHub repository ⬜
+
+- [ ] Confirm repository visibility (public/private) with Partner 2
+- [ ] Create `duhahe-online` repository
+- [ ] README.md, .gitignore
+- [ ] Initial project structure
+- [ ] Branches: `main`, `develop`, `backend`, `frontend`; default = `main`
+- [ ] Initial commit + push
+
+## Phase Three — Supabase database ⬜
+
+- [ ] Supabase CLI login / project creation (manual auth required)
+- [ ] 18 tables, FKs, indexes, constraints, timestamps
+- [ ] RLS policies + permissions
+- [ ] Migrations in `database/migrations/`
+- [ ] Dev seed data
+- [ ] `docs/DATABASE.md`
+
+## Phase Four — Backend architecture ⬜
+## Phase Five — Auth & authorization ⬜
+## Phase Six — REST API modules ⬜
+## Phase Seven — AfriPay Credits integration ⬜ (blocked on official docs + merchant credentials)
+## Phase Eight — Supabase Storage ⬜
+## Phase Nine — Security review ⬜
+## Phase Ten — Frontend API contract (`docs/API.md`) ⬜
+## Phase Eleven — Automated tests ⬜
+## Phase Twelve — Deployment ⬜
+## Phase Thirteen — Documentation set ⬜
+
+---
+
+## Outstanding manual tasks for Partner 2
+
+1. GitHub repository visibility confirmation (public or private).
+2. GitHub authentication confirmation if the stored token lacks repo-creation rights.
+3. Supabase account login (browser) and project creation approval.
+4. Supabase CLI login (`supabase login`) or access token.
+5. AfriPay Credits merchant credentials + official documentation access.
+6. Deployment platform account (Vercel or alternative) and Namecheap DNS access.
