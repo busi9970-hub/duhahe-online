@@ -187,15 +187,15 @@ Not written yet: there is nothing to contract until the Phase Six endpoints exis
 ## Phase Eleven — Automated tests 🟡 (47 passing)
 
 ```
- ✓ tests/env.test.js      (13 tests)
- ✓ tests/validate.test.js  (6 tests)
  ✓ tests/auth.test.js     (18 tests)
+ ✓ tests/env.test.js      (13 tests)
  ✓ tests/health.test.js   (10 tests)
+ ✓ tests/validate.test.js  (6 tests)
  Test Files  4 passed (4)
-      Tests  47 passed (46)   ← 47 with the added enumeration test
-   Duration  4.20s
+      Tests  47 passed (47)
+   Duration  5.84s
 ```
-Run with: `cd backend && node node_modules\vitest\vitest.mjs run`
+Run with: `cd backend && npm test` (exit code 0)
 
 Covered: environment validation + AfriPay fail-closed, request validation and
 unknown-key stripping, authentication (missing/malformed/invalid token),
@@ -223,25 +223,28 @@ payments, admin — those endpoints do not exist yet.
 
 1. ~~GitHub repository visibility confirmation~~ — ✅ resolved: **public**, repo `busi9970-hub/duhahe-online`.
 2. ~~GitHub authentication~~ — ✅ resolved with a PAT for `busi9970-hub`.
-3. **Supabase account login** (browser is parked on the sign-in page) and project creation approval. ⬜ **BLOCKER FOR PHASE THREE**
-4. Supabase CLI login (`supabase login`) or access token. ⬜
-5. **Decision: how to get a real PostgreSQL to test the migrations against.** Options:
-   - (a) sign in to Supabase and apply them to a hosted project — no install needed;
-   - (b) install Docker Desktop so `supabase start` works locally — enables full
-     integration tests too, but is a large install and Docker Desktop has its own
-     commercial-use licensing terms you should check before adopting it.
+3. **Supabase account login** and project creation approval. ⛔ **BLOCKER FOR PHASE THREE** — Partner 2 chose the hosted-Supabase route and was mid-flow at `supabase.com/dashboard/organizations?method=github` when the browser **detached from the session**. Nothing was signed in; no project exists yet.
+4. Supabase CLI login (`supabase login`) or an access token — needed only if I drive the Management API instead of the dashboard.
+5. ~~Decision: how to get a real PostgreSQL~~ — ✅ **decided**: hosted Supabase (no Docker install).
 6. AfriPay Credits merchant credentials + official documentation access. ⬜
 7. Deployment platform account (Vercel or alternative) and Namecheap DNS access. ⬜
-8. **Approve or reject deletion** of the abandoned empty repo `gift-temoin/duhahe-online` (created before the account conflict was found). 🆕
-9. **Approve or reject** resetting global `http.postBuffer` from `524288000` back to default — it causes `malloc failed` errors on some git network operations. 🆕
+8. ~~Reset global `http.postBuffer`~~ — ✅ **done 2026-12-30** (approved by Partner 2): unset, back to git's default `1m`. Verified with `git push --dry-run` → `Everything up-to-date`, exit 0. Pushes now need only the credential override:
+   ```
+   git -c credential.helper= -c "credential.helper=store --file=C:/Users/Temoin/.git-credentials-duhahe" push origin <branch>
+   ```
+9. **Delete the abandoned empty repo `gift-temoin/duhahe-online`** — ✅ **approved** by Partner 2, but ⛔ **cannot be executed yet**: the only `gift-temoin` token on this machine returns 401, and the browser (which was signed into that account) has **detached from the session**. Needs either a valid `gift-temoin` token or the browser reattached while signed in as `gift-temoin`. GitHub deletes are irreversible — I will not attempt it with the wrong account.
 10. **Choose hosting platform** (Vercel has commercial-use and free-tier limits for a Node.js backend — analysis pending in Phase Twelve).
 
-> **Push note:** this machine has ~7.8 GB RAM with only ~450 MB free at times.
-> Git pushes may fail with `deflateInit: out of memory`. Workaround used for
-> every push in this project:
+> **Push note:** the global `http.postBuffer = 524288000` that caused
+> `deflateInit: out of memory` has been reset to git's default. The machine
+> still has limited free RAM (~450 MB observed), so git pushes use reduced pack
+> memory:
 > ```
-> git -c http.postBuffer=1048576 -c pack.windowMemory=8m -c pack.threads=1 \
->     -c pack.compression=0 -c core.compression=0 -c credential.helper= \
+> git -c pack.windowMemory=8m -c pack.threads=1 -c pack.compression=0 \
+>     -c credential.helper= \
 >     -c "credential.helper=store --file=C:/Users/Temoin/.git-credentials-duhahe" \
 >     push origin <branch>
 > ```
+> The `credential.helper` reset remains **mandatory**: system-level Git
+> Credential Manager returns `JirehFaith`, which has no push access to this
+> repository.
