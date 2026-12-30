@@ -2,7 +2,7 @@
 import { useToast } from './composables/useToast'
 import ToastContainer from './components/ui/ToastContainer.vue'
 
-const toast = useToast()
+const { toasts, dismiss } = useToast()
 </script>
 
 <template>
@@ -15,7 +15,7 @@ const toast = useToast()
       </transition>
     </router-view>
 
-    <ToastContainer :toasts="toast.toasts" @dismiss="toast.dismiss" />
+    <ToastContainer :toasts="toasts" @dismiss="dismiss" />
   </div>
 </template>
 

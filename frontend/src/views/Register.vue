@@ -7,6 +7,13 @@
         <p class="text-neutral-500 text-sm">Join DUHAHE.ONLINE and start shopping today</p>
       </div>
 
+      <GoogleButton label="Sign up with Google" :loading="googleLoading" @click="handleGoogle" />
+      <div class="my-5 flex items-center gap-3">
+        <span class="h-px flex-1 bg-neutral-200"></span>
+        <span class="text-xs font-medium uppercase tracking-wide text-neutral-400">or sign up with email</span>
+        <span class="h-px flex-1 bg-neutral-200"></span>
+      </div>
+
       <form @submit.prevent="handleSubmit" class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-neutral-700 mb-1">I want to</label>
@@ -60,6 +67,7 @@ import Card from '@/components/common/Card.vue'
 import Input from '@/components/common/Input.vue'
 import Button from '@/components/common/Button.vue'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
+import GoogleButton from '@/components/auth/GoogleButton.vue'
 import { errorMessage } from '@/utils/format'
 
 const router = useRouter()
@@ -69,6 +77,21 @@ const toast = useToast()
 
 const userData = ref({ role: 'customer', full_name: '', email: '', phone: '', password: '', confirm_password: '' })
 const termsAccepted = ref(false)
+const googleLoading = ref(false)
+
+async function handleGoogle() {
+  googleLoading.value = true
+  try {
+    await auth.googleLogin({})
+    await wishlist.load()
+    toast.success('Account ready!', `Welcome to DUHAHE.ONLINE, ${auth.user?.name}`)
+    router.push(auth.dashboardPath)
+  } catch (err) {
+    toast.error('Google sign-up failed', errorMessage(err))
+  } finally {
+    googleLoading.value = false
+  }
+}
 
 async function handleSubmit() {
   if (!termsAccepted.value) {

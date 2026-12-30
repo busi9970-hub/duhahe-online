@@ -7,6 +7,13 @@
         <p class="text-neutral-500 text-sm">Sign in to your DUHAHE.ONLINE account</p>
       </div>
 
+      <GoogleButton :loading="googleLoading" @click="handleGoogle" />
+      <div class="my-5 flex items-center gap-3">
+        <span class="h-px flex-1 bg-neutral-200"></span>
+        <span class="text-xs font-medium uppercase tracking-wide text-neutral-400">or sign in with email</span>
+        <span class="h-px flex-1 bg-neutral-200"></span>
+      </div>
+
       <form @submit.prevent="handleSubmit" class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-neutral-700 mb-1">Email or Phone</label>
@@ -50,6 +57,7 @@ import Card from '@/components/common/Card.vue'
 import Input from '@/components/common/Input.vue'
 import Button from '@/components/common/Button.vue'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
+import GoogleButton from '@/components/auth/GoogleButton.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -58,6 +66,21 @@ const toast = useToast()
 
 const credentials = ref({ email: '', password: '' })
 const rememberMe = ref(false)
+const googleLoading = ref(false)
+
+async function handleGoogle() {
+  googleLoading.value = true
+  try {
+    await auth.googleLogin({})
+    toast.success('Welcome back!', `Signed in as ${auth.user?.name}`)
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : null
+    router.push(redirect || auth.dashboardPath)
+  } catch (err) {
+    toast.error('Google sign-in failed', err.response?.data?.message || 'Could not sign in with Google.')
+  } finally {
+    googleLoading.value = false
+  }
+}
 
 async function handleSubmit() {
   try {

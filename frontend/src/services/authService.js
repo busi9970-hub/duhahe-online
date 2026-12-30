@@ -6,6 +6,11 @@ export const authService = {
     return response.data
   },
 
+  async googleLogin(payload = {}) {
+    const response = await api.post('/auth/google', payload)
+    return response.data
+  },
+
   async register(userData) {
     const response = await api.post('/auth/register', userData)
     return response.data

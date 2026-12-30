@@ -98,6 +98,30 @@ export async function mockAdapter(config) {
     return ok({ user: sanitizeUser(user), token }, config)
   }
 
+  if (url === '/auth/google' && method === 'POST') {
+    const email = String(payload.email || 'customer@duhahe.online').trim().toLowerCase()
+    let user = db.users.find((u) => u.email.toLowerCase() === email)
+    if (!user) {
+      const name = payload.name || 'Google User'
+      user = {
+        id: nextId(db, 'user'),
+        name,
+        full_name: name,
+        email,
+        phone: '',
+        password: `google-${Date.now()}`,
+        role: 'customer',
+        status: 'active',
+        createdAt: today.slice(0, 10),
+      }
+      db.users.push(user)
+      saveDb(db)
+    }
+    if (user.status === 'suspended') throw mockError(403, 'Your account has been suspended. Please contact support.')
+    const token = `mock-token-${user.id}-${Date.now()}`
+    return ok({ user: sanitizeUser(user), token }, config)
+  }
+
   if (url === '/auth/register' && method === 'POST') {
     const email = String(payload.email || '').trim().toLowerCase()
     if (!email || !payload.password) throw mockError(422, 'Email and password are required')

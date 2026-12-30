@@ -51,6 +51,21 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
+    async googleLogin(payload = {}) {
+      this.isLoading = true
+      this.error = null
+      try {
+        const response = await authService.googleLogin(payload)
+        this.setAuth(response.user, response.token)
+        return response
+      } catch (err) {
+        this.error = err.response?.data?.message || err.message || 'Google sign-in failed'
+        throw err
+      } finally {
+        this.isLoading = false
+      }
+    },
+
     async register(userData) {
       this.isLoading = true
       this.error = null
