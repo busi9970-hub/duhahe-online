@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --color-duhahe-50: #f0fdfa;
+  --color-duhahe-100: #ccfbf1;
+  --color-duhahe-200: #99f6e4;
+  --color-duhahe-300: #5eead4;
+  --color-duhahe-400: #2dd4bf;
+  --color-duhahe-500: #14b8a6;
+  --color-duhahe-600: #0d9488;
+  --color-duhahe-700: #0f766e;
+  --color-duhahe-800: #115e59;
+  --color-duhahe-900: #134e4a;
+
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f5f5f5;
+  --color-neutral-200: #e5e5e5;
+  --color-neutral-300: #d4d4d4;
+  --color-neutral-400: #a3a3a3;
+  --color-neutral-500: #737373;
+  --color-neutral-600: #525252;
+  --color-neutral-700: #404040;
+  --color-neutral-800: #262626;
+  --color-neutral-900: #171717;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  --spacing-18: 4.5rem;
+  --spacing-22: 5.5rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply text-neutral-900 bg-neutral-50;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--neutral-900);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+}
+
+input, select, textarea {
+  font-family: inherit;
+}
+
+.skeleton {
+  @apply animate-pulse bg-neutral-200 rounded-md;
+}
+
+.skip-link {
+  @apply sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-duhahe-600 focus:text-white focus:px-4 focus:py-2 focus:rounded;
+}

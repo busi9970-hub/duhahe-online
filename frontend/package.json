@@ -1,0 +1,36 @@
+{
+  "name": "duhahe-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "DUHAHE.ONLINE - E-commerce marketplace frontend",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint --ext .js,.vue --ignore-path .gitignore .",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/test-utils": "^2.4.0",
+    "autoprefixer": "^10.7.1",
+    "eslint": "^8.57.0",
+    "eslint-plugin-vue": "^9.28.0",
+    "jsdom": "^25.0.0",
+    "postcss": "^8.5.35",
+    "prettier": "^3.3.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^2.0.0"
+  },
+  "dependencies": {
+    "axios": "^1.23.0",
+    "pinia": "^4.1.1",
+    "vue": "^3.5.0",
+    "vue-router": "^5.7.7"
+  }
+}
