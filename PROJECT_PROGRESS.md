@@ -65,10 +65,18 @@ Last updated: 2026-12-30
   - `JirehFaith` — stored in Git Credential Manager (system `credential.helper`), token **valid**, but **no push access** to this repo
   - `busi9970-hub` — PAT provided by Partner 2 on 2026-12-30, token **valid**, `push: true` ✅ **← this is the working account**
 - Git credential resolution: system-level GCM is consulted *first* and returns `JirehFaith`, which caused a `403 Permission denied`. Fixed by passing `-c credential.helper=` (reset) plus a repo-local store file **outside the repo**: `C:\Users\Temoin\.git-credentials-duhahe`.
-  - Working push invocation:
+  - Working push invocation (both overrides are required on this machine):
     ```powershell
-    git -c credential.helper= -c "credential.helper=store --file=C:/Users/Temoin/.git-credentials-duhahe" push -u origin main develop backend frontend
+    git -c http.postBuffer=1048576 `
+        -c credential.helper= `
+        -c "credential.helper=store --file=C:/Users/Temoin/.git-credentials-duhahe" `
+        push -u origin main develop backend frontend
     ```
+    - `http.postBuffer=1048576` — neutralises the global `http.postBuffer=524288000`,
+      which otherwise fails with `Out of memory, malloc failed (tried to allocate 524288000 bytes)`
+      and `send-pack: unexpected disconnect while reading sideband packet`.
+    - `credential.helper=` — resets the helper list so system-level Git Credential Manager
+      (which returns `JirehFaith`, no push access) is not consulted.
 - The token is stored only in the OS filesystem credential file (not tracked by git) and in `.gitignore`-protected paths. It was never written into a committed file.
 
 **Leftovers / follow-ups**
