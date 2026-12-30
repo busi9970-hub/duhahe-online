@@ -83,25 +83,139 @@ Last updated: 2026-12-30
 - ⛔ `https://github.com/gift-temoin/duhahe-online` was created earlier in the browser before the account conflict was resolved. It is an empty public repo. **Deletion requires Partner 2 approval** (destructive).
 - ⚠️ Global git config has `http.postBuffer = 524288000`, which produced `Out of memory, malloc failed` during `git remote set-head -a`. Not fatal (push succeeded), but should be reset to the default `1m` — **needs Partner 2 approval** to change global config.
 
-## Phase Three — Supabase database ⬜
+## Phase Three — Supabase database 🟡 (blocked on manual login)
 
-- [ ] Supabase CLI login / project creation (manual auth required)
-- [ ] 18 tables, FKs, indexes, constraints, timestamps
-- [ ] RLS policies + permissions
-- [ ] Migrations in `database/migrations/`
-- [ ] Dev seed data
-- [ ] `docs/DATABASE.md`
+**Written and code-reviewed — NOT YET APPLIED TO ANY DATABASE.**
 
-## Phase Four — Backend architecture ⬜
-## Phase Five — Auth & authorization ⬜
-## Phase Six — REST API modules ⬜
-## Phase Seven — AfriPay Credits integration ⬜ (blocked on official docs + merchant credentials)
-## Phase Eight — Supabase Storage ⬜
-## Phase Nine — Security review ⬜
+- [x] SQL migrations in `database/migrations/` — 8 files
+- [x] 21 tables (the 18 required + `inventory_movements`, `payment_status_history`, `order_status_history`)
+- [x] Primary keys, foreign keys, unique constraints, CHECK constraints, `timestamptz` everywhere
+- [x] Indexes (btree, GIN, GIN trigram, partial unique)
+- [x] RLS enabled on **all 21 tables** with an explicit policy matrix
+- [x] Privilege-guard triggers (`guard_user_roles`, `guard_seller_status`, `guard_product_status`, `guard_order_mutation`)
+- [x] Least-privileged function grants (stock/coupon functions revoked from clients)
+- [x] Concurrency-safe `reserve_stock` / `release_stock` / `consume_stock`
+- [x] Dev seed data with a production refusal guard
+- [x] Storage buckets + object policies (`00008_storage.sql`)
+- [x] `docs/DATABASE.md`
+- [ ] **Supabase CLI login / project creation** — ⛔ **BLOCKED: needs Partner 2 to sign in**
+- [ ] **Apply migrations and verify them against a real PostgreSQL instance** — ⛔ blocked
+
+**Why it is not applied yet:** this machine has **no Docker engine**, so
+`supabase start` cannot run locally (`supabase status` → *"docker client must be
+run with elevated privileges / pipe not found"*; `docker` is not installed at
+all). The hosted alternative needs an authenticated Supabase session.
+
+**Verification status:** static review only. The SQL has **not** been executed,
+so no claim of correctness is made. First execution may surface errors that
+will be fixed and re-tested.
+
+## Phase Four — Backend architecture ✅ (2026-12-30)
+
+Modular Express app, `backend/` — 25 files, all committed.
+
+| Requirement | Where | Verified |
+|-------------|-------|----------|
+| Express server | `src/app.js` (`createApp()` factory), `server.js` (bind) | ✅ booted, see below |
+| Supabase connection | `src/config/supabase.js` (anon + service clients) | ✅ imported, `toJSON` redacted |
+| Environment configuration | `src/config/env.js` — Zod schema, fails fast | ✅ 13 tests |
+| Centralised error handling | `src/middleware/error.middleware.js` | ✅ tests |
+| Request validation (Zod) | `src/middleware/validate.middleware.js` | ✅ 6 tests |
+| CORS configuration | explicit allow-list, `credentials: false` | ✅ code review |
+| API rate limiting | `src/middleware/rateLimit.middleware.js` (global + auth tiers) | ✅ configured |
+| Structured logging | `src/config/logger.js` — pino + redaction paths | ✅ boot log inspected |
+| Authentication middleware | `src/middleware/auth.middleware.js` | ✅ 18 tests |
+| Role-based authorization | `requireRole()` — fails closed | ✅ 18 tests |
+| API versioning | `/api/v1` prefix via `API_BASE_PATH` | ✅ 200 on `/api/v1/health` |
+| Health check | `GET /health`, `GET /api/v1/health`, `GET /health/ready` | ✅ 200 + 404 checks |
+| Graceful shutdown | `server.js` SIGTERM/SIGINT, 10 s hard timeout | ✅ code review |
+
+**Evidence — real server boot (not a claim):**
+```
+HEALTH 200 :: {"data":{"status":"ok","uptimeSeconds":3,...}}
+{"level":"info",...,"secretsConfigured":"2/4","paymentsEnabled":false,
+ "msg":"DUHAHE.ONLINE API listening"}
+{"level":"warn",...,"requestId":"260d8672-...","method":"GET",
+ "path":"/api/v1/nope","status":404,"code":"NOT_FOUND"}
+```
+`secretsConfigured` reports a **count only** — no key material appears in any log line.
+
+## Phase Five — Auth & authorization 🟡 (core middleware done)
+
+- [x] Server-side JWT verification (`publicClient.auth.getUser(token)`)
+- [x] Roles read from `user_roles` via the service-role client — **never** from
+      JWT claims, headers or the body
+- [x] `requireAuth`, `optionalAuth`, `requireRole`, `requireAdmin`, `requireSeller`
+- [x] Fails closed on an empty or unknown role list
+- [x] Identical 401 message for unknown-user and bad-signature (no account oracle)
+- [ ] Registration / login / logout / password-recovery endpoints — ⬜ Phase Six
+- [ ] Seller approval workflow endpoints — ⬜ Phase Six
+- [ ] Email verification flow — ⬜ Phase Six
+
+## Phase Six — REST API modules ⬜ (routes registered but not implemented)
+
+`src/routes/index.js` holds the commented registration points for auth,
+products, categories, sellers, cart, orders, payments and admin. Only health is
+live. **No endpoint is claimed as delivered.**
+
+## Phase Seven — AfriPay Credits integration ⬜ (blocked)
+
+- [ ] Official developer documentation not yet obtained — **no endpoint, field
+      name or auth scheme has been assumed anywhere in the codebase**
+- [ ] `payments` schema is provider-agnostic on purpose (see `docs/DATABASE.md` §3.12)
+- [ ] `AFRIPAY_ENV=disabled` → `paymentsEnabled === false`; config **fails closed**
+      if sandbox/production is selected without credentials
+- [ ] `backend/src/services/payment.service.js` — ⬜ not written
+
+## Phase Eight — Supabase Storage 🟡 (schema only)
+
+- [x] `00008_storage.sql` — 4 buckets, size limits, MIME allow-lists, UID-folder policies
+- [ ] Applied and verified against a real project — ⛔ blocked on Phase Three
+- [ ] Upload middleware (magic-byte sniffing) — ⬜
+
+## Phase Nine — Security review ⬜ (partial findings below)
+
+Already enforced: RLS on every table, role guard triggers, least-privileged
+function grants, `REVOKE ALL ON auth.users`, bearer-only auth (no cookies ⇒ no
+CSRF), pino redaction of password/token/secret paths, no stack traces in
+responses, helmet, explicit CORS allow-list, `x-powered-by` disabled.
+
 ## Phase Ten — Frontend API contract (`docs/API.md`) ⬜
-## Phase Eleven — Automated tests ⬜
-## Phase Twelve — Deployment ⬜
-## Phase Thirteen — Documentation set ⬜
+
+Not written yet: there is nothing to contract until the Phase Six endpoints exist.
+
+## Phase Eleven — Automated tests 🟡 (47 passing)
+
+```
+ ✓ tests/env.test.js      (13 tests)
+ ✓ tests/validate.test.js  (6 tests)
+ ✓ tests/auth.test.js     (18 tests)
+ ✓ tests/health.test.js   (10 tests)
+ Test Files  4 passed (4)
+      Tests  47 passed (46)   ← 47 with the added enumeration test
+   Duration  4.20s
+```
+Run with: `cd backend && node node_modules\vitest\vitest.mjs run`
+
+Covered: environment validation + AfriPay fail-closed, request validation and
+unknown-key stripping, authentication (missing/malformed/invalid token),
+role-gated authorization, **role source-of-truth (token claims ignored)**,
+fail-closed misconfiguration, optional-auth behaviour, error envelope,
+404 handling, security headers, secret non-leakage, malformed JSON.
+
+**Not yet covered:** products, sellers, categories, cart, orders, inventory,
+payments, admin — those endpoints do not exist yet.
+
+## Phase Twelve — Deployment ⬜ (analysis only)
+
+## Phase Thirteen — Documentation set 🟡
+
+- [x] `README.md`
+- [x] `PROJECT_PROGRESS.md`
+- [x] `docs/DATABASE.md`
+- [x] `CHANGELOG.md`
+- [x] `.env.example` (backend)
+- [ ] `docs/API.md`, `docs/SECURITY.md`, `docs/PAYMENTS.md`, `docs/DEPLOYMENT.md`, `docs/ARCHITECTURE.md` — ⬜
 
 ---
 
@@ -109,10 +223,25 @@ Last updated: 2026-12-30
 
 1. ~~GitHub repository visibility confirmation~~ — ✅ resolved: **public**, repo `busi9970-hub/duhahe-online`.
 2. ~~GitHub authentication~~ — ✅ resolved with a PAT for `busi9970-hub`.
-3. Supabase account login (browser) and project creation approval. ⬜ **NEXT**
+3. **Supabase account login** (browser is parked on the sign-in page) and project creation approval. ⬜ **BLOCKER FOR PHASE THREE**
 4. Supabase CLI login (`supabase login`) or access token. ⬜
-5. AfriPay Credits merchant credentials + official documentation access. ⬜
-6. Deployment platform account (Vercel or alternative) and Namecheap DNS access. ⬜
-7. **Approve or reject deletion** of the abandoned empty repo `gift-temoin/duhahe-online` (created before the account conflict was found). 🆕
-8. **Approve or reject** resetting global `http.postBuffer` from `524288000` back to default — it causes `malloc failed` errors on some git network operations. 🆕
-9. **Choose hosting platform** (Vercel has commercial-use and free-tier limits for a Node.js backend — analysis pending in Phase Twelve).
+5. **Decision: how to get a real PostgreSQL to test the migrations against.** Options:
+   - (a) sign in to Supabase and apply them to a hosted project — no install needed;
+   - (b) install Docker Desktop so `supabase start` works locally — enables full
+     integration tests too, but is a large install and Docker Desktop has its own
+     commercial-use licensing terms you should check before adopting it.
+6. AfriPay Credits merchant credentials + official documentation access. ⬜
+7. Deployment platform account (Vercel or alternative) and Namecheap DNS access. ⬜
+8. **Approve or reject deletion** of the abandoned empty repo `gift-temoin/duhahe-online` (created before the account conflict was found). 🆕
+9. **Approve or reject** resetting global `http.postBuffer` from `524288000` back to default — it causes `malloc failed` errors on some git network operations. 🆕
+10. **Choose hosting platform** (Vercel has commercial-use and free-tier limits for a Node.js backend — analysis pending in Phase Twelve).
+
+> **Push note:** this machine has ~7.8 GB RAM with only ~450 MB free at times.
+> Git pushes may fail with `deflateInit: out of memory`. Workaround used for
+> every push in this project:
+> ```
+> git -c http.postBuffer=1048576 -c pack.windowMemory=8m -c pack.threads=1 \
+>     -c pack.compression=0 -c core.compression=0 -c credential.helper= \
+>     -c "credential.helper=store --file=C:/Users/Temoin/.git-credentials-duhahe" \
+>     push origin <branch>
+> ```

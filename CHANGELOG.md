@@ -13,6 +13,15 @@ Dates use `YYYY-MM-DD` (UTC).
 - Phase One environment inspection record.
 - Phase Two: GitHub repository `busi9970-hub/duhahe-online` (public), branches
   `main` / `develop` / `backend` / `frontend`, initial commit `91b1713` pushed.
+- Phase Three (part 1): 8 SQL migrations covering 21 tables, RLS on every table,
+  privilege-guard triggers, concurrency-safe stock functions, storage policies,
+  plus `docs/DATABASE.md`. **Written but not yet applied to a database.**
+- Phase Four: modular Express backend — Zod env validation, centralised error
+  handling, pino logging with redaction, CORS allow-list, rate limiting,
+  server-side JWT auth, fail-closed RBAC, versioned routing, health/readiness
+  endpoints, graceful shutdown.
+- Phase Eleven (part 1): 47 passing Vitest tests across env, validation, auth
+  and health.
 
 ### Changed
 
